@@ -6,15 +6,15 @@ Primer has de descarregar el projecte, ja sigui descarregant el codi directament
 
 Dins la carpeta del projecte cal executar les següents comandes
 ## Per crear la imatge
-`docker build -t postgres-training .`
-## Per crear el contenidor amb el nom training-db 
-`docker run -d --name training-db -p 5432:5432 postgres-training`
+`docker build -t postgres-chinook-imatge.`
+## Per crear el contenidor amb el nom training-db-contenidor
+`docker run -d --name chinook-db-contenidor -p 5432:5432 postgres-chinook-imatge`
 
 ## Per executar el psql que hi ha dins el contenidor
-`docker exec -it training-db psql -U isard -d training`
+`docker exec -it chinook-db-contenidor psql -U isard -d chinook`
 
 ## Per aturar el contenidor
-`docker stop training-db`
+`docker stop chinook-db-contenidor`
 
 # Importar un fitxer sql des de l'editor de comandes de postgres
 
@@ -22,7 +22,7 @@ Per poder importar un fityxer sql des de l'editor de comandes de postgres cal qu
 ## Fer el fitxer sql accessible des del contenidor
 El primer que cal fer és copiar el fitxer sql a importar a les carpetes accessibles pel Docker, per fer-ho cal anar a la carpeta on tens el fitxer sql des del terminal del teu ordinador i escriure
 
-`docker cp .\nom_fitxer_sql.sql training-db:/tmp/nom_fitxer_sql.sql`
+`docker cp .\nom_fitxer_sql.sql chinook-db-contenidor:/tmp/nom_fitxer_sql.sql`
 
 on `nom_fitxer_sql.sql` ha de ser el nom real que li hagis posat al teu fitxer
 
@@ -30,7 +30,7 @@ on `nom_fitxer_sql.sql` ha de ser el nom real que li hagis posat al teu fitxer
 
 Un cop tinguis el fitxer a la carpeta de docker entra al terminal de postgres amb la comanda que ja hem utilitzat
 
-`docker exec -it training-db psql -U isard -d training`
+`docker exec -it chinook-db-contenidor psql -U isard -d chinook`
 
 i finalment, des de dins del terminal de postgres escriu
 
