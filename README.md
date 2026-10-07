@@ -6,7 +6,7 @@ Primer has de descarregar el projecte, ja sigui descarregant el codi directament
 
 Dins la carpeta del projecte cal executar les següents comandes
 ## Per crear la imatge
-`docker build -t postgres-chinook-imatge.`
+`docker build -t postgres-chinook-imatge .`
 ## Per crear el contenidor amb el nom training-db-contenidor
 `docker run -d --name chinook-db-contenidor -p 5432:5432 postgres-chinook-imatge`
 
