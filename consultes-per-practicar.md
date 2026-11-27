@@ -1617,3 +1617,1444 @@ LIMIT x
 
 
     </details>
+## 3. Consultes d'agrupació (GROUP BY i HAVING)
+
+### Nivell 1 — GROUP BY sobre una taula
+
+1. Mostra el nombre de clients de cada país, ordenat de més a menys clients.
+
+    *Resultat esperat: 24 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT country, COUNT(*) AS num_clients
+    FROM customer
+    GROUP BY country
+    ORDER BY num_clients DESC;
+    ```
+
+
+    </details>
+
+2. Mostra quants empleats hi ha de cada càrrec (`title`).
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT title, COUNT(*) AS num_empleats
+    FROM employee
+    GROUP BY title
+    ORDER BY num_empleats DESC;
+    ```
+
+    **Resultat:**
+
+    | title | num_empleats |
+    |---|---|
+    | Sales Support Agent | 3 |
+    | IT Staff | 2 |
+    | General Manager | 1 |
+    | IT Manager | 1 |
+    | Sales Manager | 1 |
+
+    </details>
+
+3. Mostra quants clients té assignats cada empleat de suport (`support_rep_id`).
+
+    *Resultat esperat: 3 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT support_rep_id, COUNT(*) AS num_clients
+    FROM customer
+    GROUP BY support_rep_id
+    ORDER BY support_rep_id;
+    ```
+
+    **Resultat:**
+
+    | support_rep_id | num_clients |
+    |---|---|
+    | 3 | 21 |
+    | 4 | 20 |
+    | 5 | 18 |
+
+    </details>
+
+4. Mostra quantes cançons hi ha de cada preu (`unit_price`).
+
+    *Resultat esperat: 2 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT unit_price, COUNT(*) AS num_cancons
+    FROM track
+    GROUP BY unit_price
+    ORDER BY unit_price;
+    ```
+
+    **Resultat:**
+
+    | unit_price | num_cancons |
+    |---|---|
+    | 0.99 | 3290 |
+    | 1.99 | 213 |
+
+    </details>
+
+5. Mostra quantes cançons té cada gènere (`genre_id`), ordenat per l'identificador del gènere.
+
+    *Resultat esperat: 25 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT genre_id, COUNT(*) AS num_cancons
+    FROM track
+    GROUP BY genre_id
+    ORDER BY genre_id;
+    ```
+
+
+    </details>
+
+6. Mostra quantes cançons té cada àlbum (`album_id`). Mostra només els 10 àlbums amb més cançons.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT album_id, COUNT(*) AS num_cancons
+    FROM track
+    GROUP BY album_id
+    ORDER BY num_cancons DESC, album_id
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+7. Mostra quants àlbums té cada artista (`artist_id`). Mostra només els 10 artistes amb més àlbums.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT artist_id, COUNT(*) AS num_albums
+    FROM album
+    GROUP BY artist_id
+    ORDER BY num_albums DESC, artist_id
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+8. Mostra quantes factures té cada client (`customer_id`), ordenat per identificador de client.
+
+    *Resultat esperat: 59 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT customer_id, COUNT(*) AS num_factures
+    FROM invoice
+    GROUP BY customer_id
+    ORDER BY customer_id;
+    ```
+
+
+    </details>
+
+9. Mostra l'import total facturat a cada país de facturació, de més a menys.
+
+    *Resultat esperat: 24 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT billing_country, SUM(total) AS total
+    FROM invoice
+    GROUP BY billing_country
+    ORDER BY total DESC;
+    ```
+
+
+    </details>
+
+10. Mostra els 5 països de facturació que han generat més ingressos.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT billing_country, SUM(total) AS total
+    FROM invoice
+    GROUP BY billing_country
+    ORDER BY total DESC
+    LIMIT 5;
+    ```
+
+    **Resultat:**
+
+    | billing_country | total |
+    |---|---|
+    | USA | 523.06 |
+    | Canada | 303.96 |
+    | France | 195.10 |
+    | Brazil | 190.10 |
+    | Germany | 156.48 |
+
+    </details>
+
+11. Mostra l'import mitjà (2 decimals) de les factures de cada país de facturació, ordenat alfabèticament per país.
+
+    *Resultat esperat: 24 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT billing_country, ROUND(AVG(total), 2) AS mitjana
+    FROM invoice
+    GROUP BY billing_country
+    ORDER BY billing_country;
+    ```
+
+
+    </details>
+
+12. Mostra, per a cada factura, el nombre de línies que té. Mostra només les 10 primeres factures per identificador.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT invoice_id, COUNT(*) AS num_linies
+    FROM invoice_line
+    GROUP BY invoice_id
+    ORDER BY invoice_id
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+13. Mostra quantes cançons té cada playlist (`playlist_id`) a la taula `playlist_track`.
+
+    *Resultat esperat: 14 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT playlist_id, COUNT(*) AS num_cancons
+    FROM playlist_track
+    GROUP BY playlist_id
+    ORDER BY playlist_id;
+    ```
+
+
+    </details>
+
+14. Per a cada tipus de mitjà (`media_type_id`), mostra el nombre de cançons i la durada mitjana en minuts (2 decimals).
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT media_type_id,
+           COUNT(*) AS num_cancons,
+           ROUND(AVG(milliseconds) / 60000.0, 2) AS durada_mitjana_min
+    FROM track
+    GROUP BY media_type_id
+    ORDER BY media_type_id;
+    ```
+
+    **Resultat:**
+
+    | media_type_id | num_cancons | durada_mitjana_min |
+    |---|---|---|
+    | 1 | 3034 | 4.43 |
+    | 2 | 237 | 4.70 |
+    | 3 | 214 | 39.05 |
+    | 4 | 7 | 4.35 |
+    | 5 | 11 | 4.61 |
+
+    </details>
+
+15. Mostra, per a cada gènere (`genre_id`), la durada de la cançó més curta i de la més llarga (en mil·lisegons).
+
+    *Resultat esperat: 25 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT genre_id, MIN(milliseconds) AS mes_curta, MAX(milliseconds) AS mes_llarga
+    FROM track
+    GROUP BY genre_id
+    ORDER BY genre_id;
+    ```
+
+
+    </details>
+
+16. Mostra quants clients hi ha a cada ciutat dels Estats Units (`USA`).
+
+    *Resultat esperat: 12 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT city, COUNT(*) AS num_clients
+    FROM customer
+    WHERE country = 'USA'
+    GROUP BY city
+    ORDER BY num_clients DESC, city;
+    ```
+
+
+    </details>
+
+### Nivell 2 — HAVING, dates i agrupació per diverses columnes
+
+17. Mostra els països que tenen més de 3 clients.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT country, COUNT(*) AS num_clients
+    FROM customer
+    GROUP BY country
+    HAVING COUNT(*) > 3
+    ORDER BY num_clients DESC;
+    ```
+
+    **Resultat:**
+
+    | country | num_clients |
+    |---|---|
+    | USA | 13 |
+    | Canada | 8 |
+    | France | 5 |
+    | Brazil | 5 |
+    | Germany | 4 |
+
+    </details>
+
+18. Mostra els països que només tenen un client, ordenats alfabèticament.
+
+    *Resultat esperat: 15 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT country
+    FROM customer
+    GROUP BY country
+    HAVING COUNT(*) = 1
+    ORDER BY country;
+    ```
+
+
+    </details>
+
+19. Mostra el total facturat per any, ordenat cronològicament.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT EXTRACT(YEAR FROM invoice_date) AS any_factura, SUM(total) AS total
+    FROM invoice
+    GROUP BY EXTRACT(YEAR FROM invoice_date)
+    ORDER BY any_factura;
+    ```
+
+    **Resultat:**
+
+    | any_factura | total |
+    |---|---|
+    | 2021 | 449.46 |
+    | 2022 | 481.45 |
+    | 2023 | 469.58 |
+    | 2024 | 477.53 |
+    | 2025 | 450.58 |
+
+    </details>
+
+20. Per a cada any, mostra l'import de la factura mínima, la màxima i la mitjana (2 decimals).
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT EXTRACT(YEAR FROM invoice_date) AS any_factura,
+           MIN(total) AS minima,
+           MAX(total) AS maxima,
+           ROUND(AVG(total), 2) AS mitjana
+    FROM invoice
+    GROUP BY EXTRACT(YEAR FROM invoice_date)
+    ORDER BY any_factura;
+    ```
+
+    **Resultat:**
+
+    | any_factura | minima | maxima | mitjana |
+    |---|---|---|---|
+    | 2021 | 0.99 | 13.86 | 5.42 |
+    | 2022 | 0.99 | 21.86 | 5.80 |
+    | 2023 | 0.99 | 21.86 | 5.66 |
+    | 2024 | 0.99 | 23.86 | 5.75 |
+    | 2025 | 0.99 | 25.86 | 5.63 |
+
+    </details>
+
+21. Mostra els 5 mesos (format `YYYY-MM`) amb més facturació.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT TO_CHAR(invoice_date, 'YYYY-MM') AS mes, SUM(total) AS total
+    FROM invoice
+    GROUP BY TO_CHAR(invoice_date, 'YYYY-MM')
+    ORDER BY total DESC
+    LIMIT 5;
+    ```
+
+    **Resultat:**
+
+    | mes | total |
+    |---|---|
+    | 2022-01 | 52.62 |
+    | 2023-04 | 51.62 |
+    | 2023-06 | 50.62 |
+    | 2025-11 | 49.62 |
+    | 2024-08 | 47.62 |
+
+    </details>
+
+22. Mostra el nombre de factures i el total facturat de cada mes de l'any 2024 (número de mes de l'1 al 12).
+
+    *Resultat esperat: 12 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT EXTRACT(MONTH FROM invoice_date) AS mes,
+           COUNT(*) AS num_factures,
+           SUM(total) AS total
+    FROM invoice
+    WHERE EXTRACT(YEAR FROM invoice_date) = 2024
+    GROUP BY EXTRACT(MONTH FROM invoice_date)
+    ORDER BY mes;
+    ```
+
+
+    </details>
+
+23. Mostra quantes factures s'han emès cada dia de la setmana (0 = diumenge ... 6 = dissabte).
+
+    *Resultat esperat: 7 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT EXTRACT(DOW FROM invoice_date) AS dia_setmana, COUNT(*) AS num_factures
+    FROM invoice
+    GROUP BY EXTRACT(DOW FROM invoice_date)
+    ORDER BY dia_setmana;
+    ```
+
+
+    </details>
+
+24. Mostra els 10 compositors amb més cançons (sense tenir en compte les cançons sense compositor).
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT composer, COUNT(*) AS num_cancons
+    FROM track
+    WHERE composer IS NOT NULL
+    GROUP BY composer
+    ORDER BY num_cancons DESC, composer
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+25. Mostra els compositors que tenen entre 15 i 20 cançons (ambdós inclosos).
+
+    *Resultat esperat: 13 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT composer, COUNT(*) AS num_cancons
+    FROM track
+    WHERE composer IS NOT NULL
+    GROUP BY composer
+    HAVING COUNT(*) BETWEEN 15 AND 20
+    ORDER BY num_cancons DESC, composer;
+    ```
+
+
+    </details>
+
+26. Mostra les ciutats de facturació on l'import mitjà de les factures és superior a 6.
+
+    *Resultat esperat: 11 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT billing_city, ROUND(AVG(total), 2) AS mitjana
+    FROM invoice
+    GROUP BY billing_city
+    HAVING AVG(total) > 6
+    ORDER BY mitjana DESC;
+    ```
+
+
+    </details>
+
+27. Per a cada client (`customer_id`), mostra el nombre de factures i l'import total gastat. Mostra només els clients que han gastat més de 45.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT customer_id, COUNT(*) AS num_factures, SUM(total) AS total_gastat
+    FROM invoice
+    GROUP BY customer_id
+    HAVING SUM(total) > 45
+    ORDER BY total_gastat DESC;
+    ```
+
+    **Resultat:**
+
+    | customer_id | num_factures | total_gastat |
+    |---|---|---|
+    | 6 | 7 | 49.62 |
+    | 26 | 7 | 47.62 |
+    | 57 | 7 | 46.62 |
+    | 45 | 7 | 45.62 |
+    | 46 | 7 | 45.62 |
+
+    </details>
+
+28. Mostra els identificadors dels àlbums que tenen més de 20 cançons i quantes en tenen.
+
+    *Resultat esperat: 17 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT album_id, COUNT(*) AS num_cancons
+    FROM track
+    GROUP BY album_id
+    HAVING COUNT(*) > 20
+    ORDER BY num_cancons DESC;
+    ```
+
+
+    </details>
+
+29. Mostra els àlbums (`album_id`) que només tenen una cançó.
+
+    *Resultat esperat: 82 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT album_id
+    FROM track
+    GROUP BY album_id
+    HAVING COUNT(*) = 1
+    ORDER BY album_id;
+    ```
+
+
+    </details>
+
+30. Mostra, per a cada gènere (`genre_id`), la durada total de les seves cançons en hores (2 decimals), de més a menys.
+
+    *Resultat esperat: 25 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT genre_id, ROUND(SUM(milliseconds) / 3600000.0, 2) AS hores
+    FROM track
+    GROUP BY genre_id
+    ORDER BY hores DESC;
+    ```
+
+
+    </details>
+
+31. Mostra els gèneres (`genre_id`) en què la durada mitjana de les cançons supera els 5 minuts, amb la mitjana en minuts (2 decimals).
+
+    *Resultat esperat: 7 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT genre_id, ROUND(AVG(milliseconds) / 60000.0, 2) AS mitjana_min
+    FROM track
+    GROUP BY genre_id
+    HAVING AVG(milliseconds) > 300000
+    ORDER BY mitjana_min DESC;
+    ```
+
+
+    </details>
+
+32. Per a cada país de facturació i any, mostra el nombre de factures i el total facturat. Mostra només les combinacions amb més de 30 € facturats i ordena per país i any.
+
+    *Resultat esperat: 25 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT billing_country,
+           EXTRACT(YEAR FROM invoice_date) AS any_factura,
+           COUNT(*) AS num_factures,
+           SUM(total) AS total
+    FROM invoice
+    GROUP BY billing_country, EXTRACT(YEAR FROM invoice_date)
+    HAVING SUM(total) > 30
+    ORDER BY billing_country, any_factura;
+    ```
+
+
+    </details>
+
+33. Per a cada gènere i preu (`genre_id`, `unit_price`), mostra quantes cançons hi ha. Ordena per gènere i preu.
+
+    *Resultat esperat: 25 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT genre_id, unit_price, COUNT(*) AS num_cancons
+    FROM track
+    GROUP BY genre_id, unit_price
+    ORDER BY genre_id, unit_price;
+    ```
+
+
+    </details>
+
+34. Mostra els clients (`customer_id`) que tenen alguna factura superior a 15 €, juntament amb l'import de la seva factura més alta. Pista: es pot fer amb `HAVING MAX(...)`.
+
+    *Resultat esperat: 11 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT customer_id, MAX(total) AS factura_maxima
+    FROM invoice
+    GROUP BY customer_id
+    HAVING MAX(total) > 15
+    ORDER BY factura_maxima DESC;
+    ```
+
+
+    </details>
+
+35. Mostra els dominis de correu (la part que va després de l'`@`) dels clients i quants clients fan servir cadascun. Mostra només els dominis que fan servir 2 clients o més.
+
+    *Resultat esperat: 9 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT SPLIT_PART(email, '@', 2) AS domini, COUNT(*) AS num_clients
+    FROM customer
+    GROUP BY SPLIT_PART(email, '@', 2)
+    HAVING COUNT(*) >= 2
+    ORDER BY num_clients DESC, domini;
+    ```
+
+
+    </details>
+
+36. Mostra per a cada client (`customer_id`) la data de la primera i de l'última factura. Mostra només els 10 primers clients.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT customer_id, MIN(invoice_date) AS primera, MAX(invoice_date) AS ultima
+    FROM invoice
+    GROUP BY customer_id
+    ORDER BY customer_id
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+37. Mostra les factures (`invoice_id`) que tenen més de 10 línies i quantes línies tenen.
+
+    *Resultat esperat: 59 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT invoice_id, COUNT(*) AS num_linies
+    FROM invoice_line
+    GROUP BY invoice_id
+    HAVING COUNT(*) > 10
+    ORDER BY num_linies DESC, invoice_id;
+    ```
+
+
+    </details>
+
+38. Mostra quantes cançons hi ha per a cada lletra inicial del nom de la cançó. Mostra només les lletres que tenen més de 200 cançons.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT LEFT(name, 1) AS inicial, COUNT(*) AS num_cancons
+    FROM track
+    GROUP BY LEFT(name, 1)
+    HAVING COUNT(*) > 200
+    ORDER BY num_cancons DESC;
+    ```
+
+    **Resultat:**
+
+    | inicial | num_cancons |
+    |---|---|
+    | T | 368 |
+    | S | 366 |
+    | B | 224 |
+    | C | 213 |
+    | M | 208 |
+
+    </details>
+
+39. Mostra, per a cada ciutat on hi ha clients, el nombre de clients i quants empleats diferents els atenen. Mostra només les ciutats amb més d'un client.
+
+    *Resultat esperat: 6 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT c.city,
+           COUNT(*) AS num_clients,
+           COUNT(DISTINCT c.support_rep_id) AS num_empleats
+    FROM customer c
+    GROUP BY c.city
+    HAVING COUNT(*) > 1
+    ORDER BY num_clients DESC, c.city;
+    ```
+
+
+    </details>
+
+### Nivell 3 — Agrupació amb JOIN
+
+40. Mostra el nom de cada gènere i el nombre de cançons que té, ordenat de més a menys.
+
+    *Resultat esperat: 25 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT g.name, COUNT(*) AS num_cancons
+    FROM genre g
+    JOIN track t ON t.genre_id = g.genre_id
+    GROUP BY g.genre_id, g.name
+    ORDER BY num_cancons DESC;
+    ```
+
+
+    </details>
+
+41. Mostra els 10 artistes amb més àlbums (nom de l'artista) i quants en tenen.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT ar.name, COUNT(*) AS num_albums
+    FROM artist ar
+    JOIN album al ON ar.artist_id = al.artist_id
+    GROUP BY ar.artist_id, ar.name
+    ORDER BY num_albums DESC, ar.name
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+42. Mostra el nom del tipus de mitjà i quantes cançons n'hi ha de cada un.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT m.name, COUNT(*) AS num_cancons
+    FROM media_type m
+    JOIN track t ON t.media_type_id = m.media_type_id
+    GROUP BY m.media_type_id, m.name
+    ORDER BY num_cancons DESC;
+    ```
+
+    **Resultat:**
+
+    | name | num_cancons |
+    |---|---|
+    | MPEG audio file | 3034 |
+    | Protected AAC audio file | 237 |
+    | Protected MPEG-4 video file | 214 |
+    | AAC audio file | 11 |
+    | Purchased AAC audio file | 7 |
+
+    </details>
+
+43. Mostra el total de vendes gestionat per cada empleat de suport (nom complet i import total).
+
+    *Resultat esperat: 3 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT e.first_name || ' ' || e.last_name AS empleat, SUM(i.total) AS vendes
+    FROM employee e
+    JOIN customer c ON c.support_rep_id = e.employee_id
+    JOIN invoice i ON i.customer_id = c.customer_id
+    GROUP BY e.employee_id, e.first_name, e.last_name
+    ORDER BY vendes DESC;
+    ```
+
+    **Resultat:**
+
+    | empleat | vendes |
+    |---|---|
+    | Jane Peacock | 833.04 |
+    | Margaret Park | 775.40 |
+    | Steve Johnson | 720.16 |
+
+    </details>
+
+44. Mostra els 10 millors clients (nom complet i país) segons l'import total gastat.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT c.first_name || ' ' || c.last_name AS client, c.country, SUM(i.total) AS gastat
+    FROM customer c
+    JOIN invoice i ON i.customer_id = c.customer_id
+    GROUP BY c.customer_id, c.first_name, c.last_name, c.country
+    ORDER BY gastat DESC
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+45. Mostra els ingressos generats per cada gènere (preu unitari × quantitat de les línies de factura), de més a menys.
+
+    *Resultat esperat: 24 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT g.name, SUM(il.unit_price * il.quantity) AS ingressos
+    FROM genre g
+    JOIN track t ON t.genre_id = g.genre_id
+    JOIN invoice_line il ON il.track_id = t.track_id
+    GROUP BY g.genre_id, g.name
+    ORDER BY ingressos DESC;
+    ```
+
+
+    </details>
+
+46. Mostra els 10 artistes que han generat més ingressos.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT ar.name, SUM(il.unit_price * il.quantity) AS ingressos
+    FROM artist ar
+    JOIN album al ON al.artist_id = ar.artist_id
+    JOIN track t ON t.album_id = al.album_id
+    JOIN invoice_line il ON il.track_id = t.track_id
+    GROUP BY ar.artist_id, ar.name
+    ORDER BY ingressos DESC, ar.name
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+47. Mostra les 10 cançons més venudes (suma de quantitats) amb el nom de l'artista. En cas d'empat, ordena per nom de cançó.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT t.name AS canco, ar.name AS artista, SUM(il.quantity) AS unitats
+    FROM invoice_line il
+    JOIN track t ON il.track_id = t.track_id
+    JOIN album al ON t.album_id = al.album_id
+    JOIN artist ar ON al.artist_id = ar.artist_id
+    GROUP BY t.track_id, t.name, ar.name
+    ORDER BY unitats DESC, t.name
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+48. Mostra totes les playlists (id i nom) amb el nombre de cançons que tenen, incloent-hi les que en tenen 0.
+
+    *Resultat esperat: 18 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT p.playlist_id, p.name, COUNT(pt.track_id) AS num_cancons
+    FROM playlist p
+    LEFT JOIN playlist_track pt ON pt.playlist_id = p.playlist_id
+    GROUP BY p.playlist_id, p.name
+    ORDER BY p.playlist_id;
+    ```
+
+
+    </details>
+
+49. Mostra els 10 àlbums amb la durada total més llarga (en minuts, 2 decimals) i el seu artista.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT al.title, ar.name, ROUND(SUM(t.milliseconds) / 60000.0, 2) AS minuts
+    FROM album al
+    JOIN artist ar ON al.artist_id = ar.artist_id
+    JOIN track t ON t.album_id = al.album_id
+    GROUP BY al.album_id, al.title, ar.name
+    ORDER BY minuts DESC
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+50. Per a cada país, mostra el nombre de clients i el total facturat a aquests clients. Compte: per comptar clients cal `COUNT(DISTINCT ...)`.
+
+    *Resultat esperat: 24 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT c.country,
+           COUNT(DISTINCT c.customer_id) AS num_clients,
+           SUM(i.total) AS facturat
+    FROM customer c
+    JOIN invoice i ON i.customer_id = c.customer_id
+    GROUP BY c.country
+    ORDER BY facturat DESC;
+    ```
+
+
+    </details>
+
+51. Mostra quantes cançons de cada gènere han comprat els clients dels Estats Units (`USA`), de més a menys.
+
+    *Resultat esperat: 22 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT g.name, SUM(il.quantity) AS unitats
+    FROM customer c
+    JOIN invoice i ON i.customer_id = c.customer_id
+    JOIN invoice_line il ON il.invoice_id = i.invoice_id
+    JOIN track t ON t.track_id = il.track_id
+    JOIN genre g ON g.genre_id = t.genre_id
+    WHERE c.country = 'USA'
+    GROUP BY g.genre_id, g.name
+    ORDER BY unitats DESC, g.name;
+    ```
+
+
+    </details>
+
+52. Mostra el nombre d'unitats venudes per a cada tipus de mitjà.
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT m.name, SUM(il.quantity) AS unitats
+    FROM media_type m
+    JOIN track t ON t.media_type_id = m.media_type_id
+    JOIN invoice_line il ON il.track_id = t.track_id
+    GROUP BY m.media_type_id, m.name
+    ORDER BY unitats DESC;
+    ```
+
+    **Resultat:**
+
+    | name | unitats |
+    |---|---|
+    | MPEG audio file | 1976 |
+    | Protected AAC audio file | 146 |
+    | Protected MPEG-4 video file | 111 |
+    | Purchased AAC audio file | 4 |
+    | AAC audio file | 3 |
+
+    </details>
+
+53. Mostra el total de vendes de cada empleat de suport per any.
+
+    *Resultat esperat: 15 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT e.first_name || ' ' || e.last_name AS empleat,
+           EXTRACT(YEAR FROM i.invoice_date) AS any_factura,
+           SUM(i.total) AS vendes
+    FROM employee e
+    JOIN customer c ON c.support_rep_id = e.employee_id
+    JOIN invoice i ON i.customer_id = c.customer_id
+    GROUP BY e.employee_id, e.first_name, e.last_name, EXTRACT(YEAR FROM i.invoice_date)
+    ORDER BY empleat, any_factura;
+    ```
+
+
+    </details>
+
+54. Mostra els clients que han comprat cançons de més de 10 gèneres diferents i quants gèneres han comprat.
+
+    *Resultat esperat: 2 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT c.first_name, c.last_name, COUNT(DISTINCT t.genre_id) AS num_generes
+    FROM customer c
+    JOIN invoice i ON i.customer_id = c.customer_id
+    JOIN invoice_line il ON il.invoice_id = i.invoice_id
+    JOIN track t ON t.track_id = il.track_id
+    GROUP BY c.customer_id, c.first_name, c.last_name
+    HAVING COUNT(DISTINCT t.genre_id) > 10
+    ORDER BY num_generes DESC, c.last_name;
+    ```
+
+    **Resultat:**
+
+    | first_name | last_name | num_generes |
+    |---|---|---|
+    | Luis | Rojas | 12 |
+    | Ladislav | Kovács | 11 |
+
+    </details>
+
+55. Mostra els artistes que tenen cançons de més d'un gènere i quants gèneres diferents tenen.
+
+    *Resultat esperat: 21 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT ar.name, COUNT(DISTINCT t.genre_id) AS num_generes
+    FROM artist ar
+    JOIN album al ON al.artist_id = ar.artist_id
+    JOIN track t ON t.album_id = al.album_id
+    GROUP BY ar.artist_id, ar.name
+    HAVING COUNT(DISTINCT t.genre_id) > 1
+    ORDER BY num_generes DESC, ar.name;
+    ```
+
+
+    </details>
+
+56. Mostra, per a cada cap, quants empleats li reporten directament.
+
+    *Resultat esperat: 3 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT c.first_name || ' ' || c.last_name AS cap, COUNT(*) AS subordinats
+    FROM employee e
+    JOIN employee c ON e.reports_to = c.employee_id
+    GROUP BY c.employee_id, c.first_name, c.last_name
+    ORDER BY subordinats DESC;
+    ```
+
+    **Resultat:**
+
+    | cap | subordinats |
+    |---|---|
+    | Nancy Edwards | 3 |
+    | Michael Mitchell | 2 |
+    | Andrew Adams | 2 |
+
+    </details>
+
+57. Mostra el títol i l'artista dels àlbums dels quals no s'ha venut mai cap cançó.
+
+    *Resultat esperat: 43 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT al.title, ar.name
+    FROM album al
+    JOIN artist ar ON ar.artist_id = al.artist_id
+    JOIN track t ON t.album_id = al.album_id
+    LEFT JOIN invoice_line il ON il.track_id = t.track_id
+    GROUP BY al.album_id, al.title, ar.name
+    HAVING COUNT(il.invoice_line_id) = 0
+    ORDER BY ar.name, al.title;
+    ```
+
+
+    </details>
+
+58. Mostra els ingressos mensuals (format `YYYY-MM`) de l'any 2025 provinents de cançons del gènere `Rock`.
+
+    *Resultat esperat: 12 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT TO_CHAR(i.invoice_date, 'YYYY-MM') AS mes,
+           SUM(il.unit_price * il.quantity) AS ingressos
+    FROM invoice i
+    JOIN invoice_line il ON il.invoice_id = i.invoice_id
+    JOIN track t ON t.track_id = il.track_id
+    JOIN genre g ON g.genre_id = t.genre_id
+    WHERE g.name = 'Rock'
+      AND EXTRACT(YEAR FROM i.invoice_date) = 2025
+    GROUP BY TO_CHAR(i.invoice_date, 'YYYY-MM')
+    ORDER BY mes;
+    ```
+
+
+    </details>
+
+59. Mostra, per a cada playlist que tingui cançons, la seva durada total en hores (2 decimals).
+
+    *Resultat esperat: 14 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT p.playlist_id, p.name, ROUND(SUM(t.milliseconds) / 3600000.0, 2) AS hores
+    FROM playlist p
+    JOIN playlist_track pt ON pt.playlist_id = p.playlist_id
+    JOIN track t ON t.track_id = pt.track_id
+    GROUP BY p.playlist_id, p.name
+    ORDER BY hores DESC;
+    ```
+
+
+    </details>
+
+60. Mostra els 5 compositors que han generat més ingressos (excloent les cançons sense compositor).
+
+    *Resultat esperat: 5 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT t.composer, SUM(il.unit_price * il.quantity) AS ingressos
+    FROM track t
+    JOIN invoice_line il ON il.track_id = t.track_id
+    WHERE t.composer IS NOT NULL
+    GROUP BY t.composer
+    ORDER BY ingressos DESC, t.composer
+    LIMIT 5;
+    ```
+
+    **Resultat:**
+
+    | composer | ingressos |
+    |---|---|
+    | Steve Harris | 57.42 |
+    | U2 | 32.67 |
+    | Billy Corgan | 22.77 |
+    | Bill Berry-Peter Buck-Mike Mills-Michael Stipe | 21.78 |
+    | Titas | 21.78 |
+
+    </details>
+
+61. Mostra el nombre de cançons de cada artista que apareixen a la playlist `90’s Music` (fixa't que l'apòstrof és tipogràfic). Mostra els 10 artistes amb més cançons.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT ar.name, COUNT(*) AS num_cancons
+    FROM playlist p
+    JOIN playlist_track pt ON pt.playlist_id = p.playlist_id
+    JOIN track t ON t.track_id = pt.track_id
+    JOIN album al ON al.album_id = t.album_id
+    JOIN artist ar ON ar.artist_id = al.artist_id
+    WHERE p.name = '90’s Music'
+    GROUP BY ar.artist_id, ar.name
+    ORDER BY num_cancons DESC, ar.name
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+62. Mostra les factures que contenen cançons de 3 o més gèneres diferents, juntament amb el nom del client.
+
+    *Resultat esperat: 90 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT i.invoice_id, c.first_name, c.last_name, COUNT(DISTINCT t.genre_id) AS num_generes
+    FROM invoice i
+    JOIN customer c ON c.customer_id = i.customer_id
+    JOIN invoice_line il ON il.invoice_id = i.invoice_id
+    JOIN track t ON t.track_id = il.track_id
+    GROUP BY i.invoice_id, c.first_name, c.last_name
+    HAVING COUNT(DISTINCT t.genre_id) >= 3
+    ORDER BY num_generes DESC, i.invoice_id;
+    ```
+
+
+    </details>
+
+63. Per a cada client, mostra el nombre de cançons diferents que ha comprat i el nombre d'artistes diferents. Ordena per nombre d'artistes descendent i mostra els 10 primers.
+
+    *Resultat esperat: 10 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT c.first_name, c.last_name,
+           COUNT(DISTINCT il.track_id) AS cancons,
+           COUNT(DISTINCT al.artist_id) AS artistes
+    FROM customer c
+    JOIN invoice i ON i.customer_id = c.customer_id
+    JOIN invoice_line il ON il.invoice_id = i.invoice_id
+    JOIN track t ON t.track_id = il.track_id
+    JOIN album al ON al.album_id = t.album_id
+    GROUP BY c.customer_id, c.first_name, c.last_name
+    ORDER BY artistes DESC, c.last_name
+    LIMIT 10;
+    ```
+
+
+    </details>
+
+64. Mostra tots els gèneres amb el nombre de línies de factura d'aquest gènere facturades a `France`. Han de sortir també els gèneres amb 0 vendes a França. Pista: la condició del país ha d'anar a l'`ON`.
+
+    *Resultat esperat: 25 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT g.name, COUNT(i.invoice_id) AS linies_venudes
+    FROM genre g
+    LEFT JOIN track t ON t.genre_id = g.genre_id
+    LEFT JOIN invoice_line il ON il.track_id = t.track_id
+    LEFT JOIN invoice i ON i.invoice_id = il.invoice_id
+                       AND i.billing_country = 'France'
+    GROUP BY g.genre_id, g.name
+    ORDER BY linies_venudes DESC, g.name;
+    ```
+
+
+    </details>
+
+65. Mostra la mitjana d'import de les factures per a cada empleat de suport, només per als empleats amb una mitjana superior a 5.7.
+
+    *Resultat esperat: 2 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT e.first_name, e.last_name, ROUND(AVG(i.total), 2) AS mitjana
+    FROM employee e
+    JOIN customer c ON c.support_rep_id = e.employee_id
+    JOIN invoice i ON i.customer_id = c.customer_id
+    GROUP BY e.employee_id, e.first_name, e.last_name
+    HAVING AVG(i.total) > 5.7
+    ORDER BY mitjana DESC;
+    ```
+
+    **Resultat:**
+
+    | first_name | last_name | mitjana |
+    |---|---|---|
+    | Steve | Johnson | 5.72 |
+    | Jane | Peacock | 5.71 |
+
+    </details>
+
+66. Mostra els artistes amb més de 5 àlbums, ordenats per nombre d'àlbums i nom.
+
+    *Resultat esperat: 6 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT ar.name, COUNT(*) AS num_albums
+    FROM artist ar
+    JOIN album al ON al.artist_id = ar.artist_id
+    GROUP BY ar.artist_id, ar.name
+    HAVING COUNT(*) > 5
+    ORDER BY num_albums DESC, ar.name;
+    ```
+
+
+    </details>
+
+67. Gairebé tots els clients tenen 7 factures. Mostra el nom, el cognom i el país dels clients que en tenen menys de 7, i quantes en tenen.
+
+    *Resultat esperat: 1 fila.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT c.first_name, c.last_name, c.country, COUNT(*) AS num_factures
+    FROM customer c
+    JOIN invoice i ON i.customer_id = c.customer_id
+    GROUP BY c.customer_id, c.first_name, c.last_name, c.country
+    HAVING COUNT(*) < 7;
+    ```
+
+    **Resultat:**
+
+    | first_name | last_name | country | num_factures |
+    |---|---|---|---|
+    | Puja | Srivastava | India | 6 |
+
+    </details>
+
+68. Mostra el nom de l'artista i el preu mitjà (2 decimals) de les seves cançons, només per als artistes amb una mitjana superior a 1.5.
+
+    *Resultat esperat: 6 files.*
+
+    <details>
+    <summary>Solució</summary>
+
+    ```sql
+    SELECT ar.name, ROUND(AVG(t.unit_price), 2) AS preu_mitja
+    FROM artist ar
+    JOIN album al ON al.artist_id = ar.artist_id
+    JOIN track t ON t.album_id = al.album_id
+    GROUP BY ar.artist_id, ar.name
+    HAVING AVG(t.unit_price) > 1.5
+    ORDER BY preu_mitja DESC, ar.name;
+    ```
+
+
+    </details>
